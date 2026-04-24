@@ -199,6 +199,8 @@ cfImageGetColorSpace(
 int					// O - Bytes per pixel
 cfImageGetDepth(cf_image_t *img)	// I - Image
 {
+  if (!img)
+    return (0);
   return (abs(img->colorspace));
 }
 
@@ -653,7 +655,7 @@ cfImageCrop(cf_image_t* img,
   cf_ib_t *pixels = (cf_ib_t*)malloc(img->xsize * cfImageGetDepth(img));
 
   temp->cachefile = -1;
-  temp->max_ics = CF_TILE_MINIMUM;
+  temp->max_ics = img->max_ics;
   temp->colorspace = img->colorspace;
   temp->xppi = img->xppi;
   temp->yppi = img->yppi;
@@ -686,9 +688,10 @@ flush_tile(cf_image_t *img)		// I - Image
   cf_itile_t	*tile;			// Pointer to tile
 
 
-  bpp = cfImageGetDepth(img);
   if(img == NULL || img->first == NULL || img->first->tile == NULL)
     return (-1);
+
+  bpp = cfImageGetDepth(img);
 
   tile = img->first->tile;
 
